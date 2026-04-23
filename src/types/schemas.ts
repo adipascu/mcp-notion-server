@@ -423,6 +423,58 @@ export const retrieveCommentsTool: Tool = {
   },
 };
 
+// Files tools
+export const uploadFileTool: Tool = {
+  name: "notion_upload_file",
+  description:
+    "Upload a file to Notion. Accepts either a local file path or base64-encoded content. Returns a file object containing a URL and ID. The URL can then be used when creating file/image/video/audio/pdf blocks via notion_append_block_children, or when updating a page's 'files' property via notion_update_page_properties.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      file_path: {
+        type: "string",
+        description:
+          "Absolute path to a file on the local filesystem to upload. Provide either file_path or file_content, not both.",
+      },
+      file_content: {
+        type: "string",
+        description:
+          "Base64-encoded file content to upload. Provide either file_path or file_content, not both.",
+      },
+      filename: {
+        type: "string",
+        description:
+          "Name for the uploaded file including extension (e.g. 'report.pdf', 'photo.png').",
+      },
+      content_type: {
+        type: "string",
+        description:
+          "MIME type of the file (e.g. 'image/png', 'image/jpeg', 'application/pdf', 'text/plain', 'video/mp4').",
+      },
+      format: formatParameter,
+    },
+    required: ["filename", "content_type"],
+  },
+};
+
+export const retrieveFileTool: Tool = {
+  name: "notion_retrieve_file",
+  description:
+    "Retrieve metadata for a file previously uploaded to Notion, including its current download URL and expiry time.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      file_id: {
+        type: "string",
+        description:
+          "The ID of the uploaded file to retrieve." + commonIdDescription,
+      },
+      format: formatParameter,
+    },
+    required: ["file_id"],
+  },
+};
+
 // Search tool
 export const searchTool: Tool = {
   name: "notion_search",

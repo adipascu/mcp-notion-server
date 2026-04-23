@@ -206,10 +206,23 @@ export type CommentResponse = {
   rich_text: RichTextItemResponse[];
 };
 
+export type FileResponse = {
+  object: "file";
+  id: string;
+  url?: string;
+  expiry_time?: string;
+  created_time?: string;
+  last_edited_time?: string;
+  created_by?: { object: "user"; id: string };
+  type?: string;
+  filename?: string;
+};
+
 export type NotionResponse =
   | PageResponse
   | DatabaseResponse
   | BlockResponse
   | ListResponse
   | UserResponse
-  | CommentResponse;
+  | CommentResponse
+  | FileResponse;

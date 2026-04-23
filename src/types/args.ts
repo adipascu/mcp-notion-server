@@ -124,6 +124,20 @@ export interface RetrieveCommentsArgs {
   format?: "json" | "markdown";
 }
 
+// Files
+export interface UploadFileArgs {
+  file_path?: string;
+  file_content?: string;
+  filename: string;
+  content_type: string;
+  format?: "json" | "markdown";
+}
+
+export interface RetrieveFileArgs {
+  file_id: string;
+  format?: "json" | "markdown";
+}
+
 // Search
 export interface SearchArgs {
   query?: string;

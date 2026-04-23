@@ -3,6 +3,7 @@
  */
 
 import { convertToMarkdown } from "../markdown/index.js";
+import { readFile } from "fs/promises";
 import {
   NotionResponse,
   BlockResponse,
@@ -11,6 +12,7 @@ import {
   ListResponse,
   UserResponse,
   CommentResponse,
+  FileResponse,
   RichTextItemResponse,
   CreateDatabaseArgs,
 } from "../types/index.js";
@@ -312,6 +314,54 @@ export class NotionClientWrapper {
       body: JSON.stringify(body),
     });
 
+    return response.json();
+  }
+
+  async uploadFile(
+    filename: string,
+    contentType: string,
+    filePath?: string,
+    fileContent?: string
+  ): Promise<FileResponse> {
+    let fileBuffer: Buffer;
+
+    if (filePath) {
+      fileBuffer = await readFile(filePath);
+    } else if (fileContent) {
+      fileBuffer = Buffer.from(fileContent, "base64");
+    } else {
+      throw new Error("Either file_path or file_content must be provided");
+    }
+
+    const boundary = `----FormBoundary${Date.now()}`;
+    const body = Buffer.concat([
+      Buffer.from(
+        `--${boundary}\r\n` +
+          `Content-Disposition: form-data; name="file"; filename="${filename}"\r\n` +
+          `Content-Type: ${contentType}\r\n\r\n`
+      ),
+      fileBuffer,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ]);
+
+    const response = await fetch(`${this.baseUrl}/files`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.notionToken}`,
+        "Notion-Version": "2022-06-28",
+        "Content-Type": `multipart/form-data; boundary=${boundary}`,
+      },
+      body,
+    });
+
+    return response.json();
+  }
+
+  async retrieveFile(file_id: string): Promise<FileResponse> {
+    const response = await fetch(`${this.baseUrl}/files/${file_id}`, {
+      method: "GET",
+      headers: this.headers,
+    });
     return response.json();
   }
 

@@ -260,6 +260,38 @@ export async function startServer(
             break;
           }
 
+          case "notion_upload_file": {
+            const args = request.params
+              .arguments as unknown as args.UploadFileArgs;
+            if (!args.filename || !args.content_type) {
+              throw new Error(
+                "Missing required arguments: filename and content_type"
+              );
+            }
+            if (!args.file_path && !args.file_content) {
+              throw new Error(
+                "Either file_path or file_content must be provided"
+              );
+            }
+            response = await notionClient.uploadFile(
+              args.filename,
+              args.content_type,
+              args.file_path,
+              args.file_content
+            );
+            break;
+          }
+
+          case "notion_retrieve_file": {
+            const args = request.params
+              .arguments as unknown as args.RetrieveFileArgs;
+            if (!args.file_id) {
+              throw new Error("Missing required argument: file_id");
+            }
+            response = await notionClient.retrieveFile(args.file_id);
+            break;
+          }
+
           default:
             throw new Error(`Unknown tool: ${request.params.name}`);
         }
@@ -319,6 +351,8 @@ export async function startServer(
       schemas.createCommentTool,
       schemas.retrieveCommentsTool,
       schemas.searchTool,
+      schemas.uploadFileTool,
+      schemas.retrieveFileTool,
     ];
     return {
       tools: filterTools(allTools, enabledToolsSet),
